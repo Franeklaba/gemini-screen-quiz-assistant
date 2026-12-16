@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "AdBlock",
+  "version": "1.0.0",
+  "description": "Minimalistyczna wtyczka do pytań ABCD z użyciem Gemini API.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://generativelanguage.googleapis.com/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "commands": {
+    "solve-question": {
+      "suggested_key": {
+        "default": "Ctrl+M",
+        "mac": "Command+M"
+      },
+      "description": "Wyślij zrzut pytania do Gemini i pokaż odpowiedź"
+    }
+  }
+}

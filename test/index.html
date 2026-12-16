@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eNauczanie — Test próbny (RPI)</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #dee2e6;
+      --primary: #0f6cbf;
+      --primary-dark: #0a4e8a;
+      --info-bg: #e7f3f9;
+      --info-border: #b8daed;
+      --text: #212529;
+      --muted: #6c757d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Górny pasek jak na eNauczaniu / Moodle */
+    .topbar {
+      height: 54px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 17px;
+    }
+    .topbar-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .topbar-nav {
+      display: flex;
+      gap: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .topbar-user {
+      font-size: 13px;
+      color: var(--muted);
+      background: #eef1f4;
+      padding: 5px 10px;
+      border-radius: 16px;
+    }
+
+    /* Breadcrumbs */
+    .subbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .subbar strong { color: var(--text); }
+
+    /* Główny układ 3-kolumnowy (lewy sidebar, środek z pytaniem, prawa nawigacja quizu) */
+    .layout {
+      max-width: 1360px;
+      margin: 22px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 220px 1fr 250px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+
+    .course-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 14px;
+    }
+    .course-links li {
+      padding: 7px 8px;
+      border-radius: 4px;
+      color: #495057;
+    }
+    .course-links li.active {
+      background: #e9f2fb;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Blok pytania Moodle (.que) */
+    .que-wrap {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .que-info {
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .que-info .qno {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+    .que-info .meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .que-body {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      border-radius: 4px;
+      padding: 20px 22px;
+    }
+    .qtext {
+      font-size: 16px;
+      font-weight: 500;
+      margin: 0 0 16px;
+    }
+    .prompt-hint {
+      font-size: 13px;
+      color: #495057;
+      margin-bottom: 10px;
+    }
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .answer-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 108, 191, 0.14);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .answer-row:hover {
+      background: #ffffff;
+    }
+    .answer-row input {
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+
+    /* Prawa nawigacja quizu */
+    .timer {
+      background: #fff3cd;
+      border: 1px solid #ffe69c;
+      color: #664d03;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .qnav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .qnav-btn {
+      height: 36px;
+      border: 1px solid var(--border);
+      background: #f8f9fa;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .qnav-btn.current {
+      border: 2px solid #212529;
+      background: #ffffff;
+    }
+    .qnav-btn.answered {
+      background: #d1e7dd;
+      border-color: #a3cfbb;
+    }
+
+    .test-note {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .expected-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #f8f9fa;
+      border: 1px dashed var(--border);
+      border-radius: 4px;
+      font-size: 12px;
+      display: none;
+    }
+    .expected-box.visible { display: block; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">eN</div>
+      <span>eNauczanie — Platforma Testowa</span>
+    </div>
+    <div class="topbar-nav">
+      <span>Moje kursy</span>
+      <span>Kalendarz</span>
+      <span>Oceny</span>
+    </div>
+    <div class="topbar-user">Student Testowy</div>
+  </header>
+
+  <div class="subbar">
+    Moje kursy / <strong>RPI — Rozwój i Prowadzenie Projektów Informatycznych</strong> / Kolokwium próbne (ABCD)
+  </div>
+
+  <main class="layout">
+    <aside class="panel">
+      <h3>Spis treści kursu</h3>
+      <ul class="course-links">
+        <li>Wprowadzenie i Scrum</li>
+        <li>Manifest Zwinności</li>
+        <li>Kanban i Lean</li>
+        <li>Rational Unified Process</li>
+        <li class="active">Test końcowy (próbny)</li>
+      </ul>
+    </aside>
+
+    <section class="panel" id="question-card">
+      <div class="que-wrap">
+        <div class="que-info">
+          <div class="qno" id="q-number">Pytanie 1</div>
+          <div class="meta" id="q-status">Jeszcze nie udzielono odpowiedzi</div>
+          <div class="meta" id="q-points">Punkty: 1,00</div>
+        </div>
+
+        <div>
+          <div class="que-body">
+            <p class="qtext" id="q-text"></p>
+            <div class="prompt-hint" id="q-hint"></div>
+            <div class="answers" id="q-answers"></div>
+          </div>
+
+          <div class="nav-buttons">
+            <button class="btn" id="prev-btn">Poprzednia strona</button>
+            <button class="btn btn-primary" id="next-btn">Następna strona</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h3>Nawigacja po teście</h3>
+      <div class="timer" id="timer">Pozostały czas: 29:45</div>
+      <div class="qnav-grid" id="qnav-grid"></div>
+      <button class="btn" id="toggle-key-btn" style="width: 100%; font-size: 13px;">
+        Pokaż / ukryj klucz testowy
+      </button>
+      <div class="expected-box" id="expected-box"></div>
+      <div class="test-note">
+        Wciśnij <strong>⌥ + Q</strong> (Option + Q), aby przetestować wtyczkę. Odpowiedź pojawi się w prawym dolnym rogu na 4 sekundy.
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      {
+        type: 'radio',
+        showLetters: true,
+        text: 'Członkiem Zespołu Scrum nie jest',
+        options: [
+          'Właściciel Produktu',
+          'Interesariusz',
+          'Scrum Master',
+          'Deweloper'
+        ],
+        expected: 'B (z context.txt; kolejność przetasowana względem oryginału D)'
+      },
+      {
+        type: 'radio',
+        showLetters: false,
+        text: 'Sprint w Scrumie kończy się gdy',
+        options: [
+          'wykonano testy',
+          'demo jest gotowe',
+          'skończył się czas na sprint',
+          'wykonano wszystkie zadania z backlogu'
+        ],
+        expected: 'C (z context.txt; brak wypisanych liter a/b/c/d)'
+      },
+      {
+        type: 'checkbox',
+        showLetters: true,
+        text: 'Zgodnie z Manifestem Zwinnego Tworzenia Oprogramowania, co przedkładamy nad co?',
+        options: [
+          'Obszerną dokumentację nad działające oprogramowanie.',
+          'Działające oprogramowanie ponad obszerną dokumentację.',
+          'Procesy i narzędzia ponad ludzi i interakcje.',
+          'Reagowanie na zmiany ponad podążanie za planem.',
+          'Formalne ustalenia ponad współpracę z klientem.',
+          'Ludzi i interakcje ponad procesy i narzędzia.',
+          'Podążanie za planem ponad reagowanie na zmiany.',
+          'Współpracę z klientem ponad formalne ustalenia.'
+        ],
+        expected: 'B, D, F, H (pytanie wielokrotnego wyboru A-H z context.txt)'
+      },
+      {
+        type: 'radio',
+        showLetters: false,
+        text: 'Który protokół warstwy transportowej zapewnia niezawodne dostarczanie danych z potwierdzeniami (ACK) i kontrolą kolejności?',
+        options: [
+          'UDP',
+          'ICMP',
+          'TCP',
+          'ARP'
+        ],
+        expected: 'C (pytanie spoza context.txt — test własnej wiedzy modelu)'
+      },
+      {
+        type: 'checkbox',
+        showLetters: true,
+        text: 'Które z poniższych metod HTTP są idempotentne zgodnie ze specyfikacją HTTP?',
+        options: [
+          'GET',
+          'POST',
+          'PUT',
+          'DELETE'
+        ],
+        expected: 'A, C, D (wielokrotny wybór spoza context.txt)'
+      }
+    ];
+
+    let current = 0;
+    const selections = QUESTIONS.map((q) => (q.type === 'checkbox' ? new Set() : null));
+
+    const qNumber = document.getElementById('q-number');
+    const qStatus = document.getElementById('q-status');
+    const qText = document.getElementById('q-text');
+    const qHint = document.getElementById('q-hint');
+    const qAnswers = document.getElementById('q-answers');
+    const qnavGrid = document.getElementById('qnav-grid');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const expectedBox = document.getElementById('expected-box');
+    const toggleKeyBtn = document.getElementById('toggle-key-btn');
+
+    function isAnswered(idx) {
+      const sel = selections[idx];
+      return sel instanceof Set ? sel.size > 0 : sel !== null;
+    }
+
+    function renderNav() {
+      qnavGrid.innerHTML = '';
+      QUESTIONS.forEach((_, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'qnav-btn';
+        if (idx === current) btn.classList.add('current');
+        if (isAnswered(idx)) btn.classList.add('answered');
+        btn.textContent = String(idx + 1);
+        btn.addEventListener('click', () => {
+          current = idx;
+          render();
+        });
+        qnavGrid.appendChild(btn);
+      });
+    }
+
+    function render() {
+      const q = QUESTIONS[current];
+      qNumber.textContent = `Pytanie ${current + 1}`;
+      qStatus.textContent = isAnswered(current)
+        ? 'Zapisano odpowiedź'
+        : 'Jeszcze nie udzielono odpowiedzi';
+      qText.textContent = q.text;
+      qHint.textContent =
+        q.type === 'checkbox'
+          ? 'Wybierz jedną lub więcej odpowiedzi:'
+          : 'Wybierz jedną odpowiedź:';
+
+      qAnswers.innerHTML = '';
+      q.options.forEach((optText, idx) => {
+        const label = document.createElement('label');
+        label.className = 'answer-row';
+
+        const input = document.createElement('input');
+        input.type = q.type;
+        input.name = `q-${current}`;
+        const sel = selections[current];
+        input.checked = q.type === 'checkbox' ? sel.has(idx) : sel === idx;
+
+        input.addEventListener('change', () => {
+          if (q.type === 'checkbox') {
+            if (input.checked) sel.add(idx);
+            else sel.delete(idx);
+          } else {
+            selections[current] = idx;
+          }
+          renderNav();
+          qStatus.textContent = isAnswered(current)
+            ? 'Zapisano odpowiedź'
+            : 'Jeszcze nie udzielono odpowiedzi';
+        });
+
+        const span = document.createElement('span');
+        const letter = String.fromCharCode(97 + idx);
+        span.textContent = q.showLetters ? `${letter}. ${optText}` : optText;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        qAnswers.appendChild(label);
+      });
+
+      expectedBox.textContent = `Oczekiwana odpowiedź: ${q.expected}`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === QUESTIONS.length - 1;
+      renderNav();
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (current > 0) {
+        current--;
+        render();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (current < QUESTIONS.length - 1) {
+        current++;
+        render();
+      }
+    });
+
+    toggleKeyBtn.addEventListener('click', () => {
+      expectedBox.classList.toggle('visible');
+    });
+
+    render();
+  </script>
+</body>
+</html>
